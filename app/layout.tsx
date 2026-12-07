@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 // Variable font with the optical-size axis: "Big Shoulders Display" in Figma is opsz 72 (globals.css).
@@ -19,7 +20,23 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+
+        {/* Plausible Analytics */}
+        <Script async src="https://plausible.io/js/pa-s3wSF-z3S0_N3YnadGD8k.js" strategy="afterInteractive" />
+        <Script
+          id="plausible-init"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.plausible = window.plausible || function() { (plausible.q = plausible.q || []).push(arguments) };
+              plausible.init = plausible.init || function(i) { plausible.o = i || {} };
+              plausible.init();
+            `,
+          }}
+        />
+      </body>
     </html>
   );
 }
