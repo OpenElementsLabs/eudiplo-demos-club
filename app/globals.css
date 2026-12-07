@@ -376,6 +376,15 @@ select { background: var(--bg-surface); border: 1px solid var(--line-strong); bo
   .door-facts { grid-template-columns: 1fr 1fr; }
   .door-ticket-title { font-size: 64px; }
 }
+/* "Add to wallet": the ticket as a credential */
+.wallet-ticket { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; padding: 24px 28px; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-m); }
+.wallet-ticket-copy { display: flex; flex-direction: column; gap: 8px; flex: 1 1 280px; }
+.wallet-ticket-title { font: 800 32px/0.95 var(--font-display-stack); text-transform: uppercase; }
+.wallet-ticket-action { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.wallet-ticket-action p { display: flex; align-items: center; gap: 8px; }
+.wallet-ticket-qr { padding: 8px; background: var(--qr-paper); border-radius: var(--radius-m); }
+.wallet-ticket-qr img { display: block; width: 160px; height: 160px; }
+.wallet-ticket-side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .confirmation-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
 .confirmation-foot p { margin: 0; }
 .confirmation-actions { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -384,7 +393,7 @@ select { background: var(--bg-surface); border: 1px solid var(--line-strong); bo
 @media print {
   body > *:not(main), main > *:not(.modal) { display: none !important; }
   .modal.confirmation { position: static; box-shadow: none; border: 0; }
-  .modal::backdrop, .confirmation-close, .confirmation-actions { display: none; }
+  .modal::backdrop, .confirmation-close, .confirmation-actions, .wallet-ticket { display: none; }
 }
 
 /* Intro (/): what the demo shows, then into the club */

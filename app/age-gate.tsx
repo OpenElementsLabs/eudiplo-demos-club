@@ -30,7 +30,7 @@ function Stepper({ active }: { active: 0 | 1 | 2 }) {
   );
 }
 
-function useCountdown(expiresAt: string | undefined) {
+export function useCountdown(expiresAt: string | undefined) {
   const [left, setLeft] = useState<number>();
   useEffect(() => {
     if (!expiresAt) return;

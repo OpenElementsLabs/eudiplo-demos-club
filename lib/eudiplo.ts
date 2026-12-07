@@ -1,15 +1,17 @@
 import "server-only";
 
 /**
- * Minimal EUDIPLO client for Urban Entertainment's age gate. It uses the
- * least-privilege gateway client (only `presentation:request`, limited to the
- * age-over-18 configuration). Server only: neither the secret nor EUDIPLO's
- * session IDs ever reach the browser.
+ * Minimal EUDIPLO client for Urban Entertainment: the age gate and the
+ * wallet ticket. It uses the least-privilege gateway client
+ * (`presentation:request` limited to the age-over-18 configuration,
+ * `issuance:offer` limited to the ticket). Server only: neither the secret
+ * nor EUDIPLO's session IDs ever reach the browser.
  */
 
 // Read at request time, so the app builds without secrets.
 const baseUrl = () => required("EUDIPLO_URL").replace(/\/+$/, "");
 const presentationConfigId = () => process.env.PRESENTATION_CONFIG_ID ?? "age-over-18";
+const ticketCredentialId = () => process.env.TICKET_CREDENTIAL_ID ?? "ticket";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -79,4 +81,22 @@ export type PresentationSession = {
 
 export function getSession(sessionId: string) {
   return api<PresentationSession>(`/api/session/${encodeURIComponent(sessionId)}`);
+}
+
+/**
+ * Creates a single-use, pre-authorized offer of the ticket credential. Never
+ * fetch the returned URI yourself: the first fetch consumes the offer.
+ */
+export function createTicketOffer(claims: Record<string, unknown>, lifetimeSeconds: number) {
+  const credentialId = ticketCredentialId();
+  return api<{ session: string; uri: string }>("/api/issuer/offer", {
+    method: "POST",
+    body: JSON.stringify({
+      response_type: "uri",
+      flow: "pre_authorized_code",
+      credentialConfigurationIds: [credentialId],
+      credentialClaims: { [credentialId]: { type: "inline", claims } },
+      offerLifetimeSeconds: lifetimeSeconds,
+    }),
+  });
 }
