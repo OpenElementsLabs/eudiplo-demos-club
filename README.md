@@ -4,6 +4,8 @@ Server-rendered event site that sells tickets only after an age check with an
 EUDI wallet, through the `age-over-18` presentation configuration of the
 `urban-entertainment` tenant in EUDIPLO.
 
+Live: https://neon-nights.eudi.solutions (backend: https://service.eudi.solutions)
+
 ```bash
 cp .env.example .env.local   # fill in EUDIPLO_CLIENT_SECRET and APP_SECRET
 npm install
