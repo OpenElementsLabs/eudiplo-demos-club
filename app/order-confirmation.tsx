@@ -3,6 +3,7 @@ import { describeItems, event } from "@/lib/event";
 import type { Order } from "@/lib/orders";
 import { Icon } from "./icons";
 import { BackButton, OrderDialog, PrintButton } from "./order-dialog";
+import WalletTicket from "./wallet-ticket";
 
 /** "G · Confirmation — you're in": the ticket with its door QR code. */
 export default async function OrderConfirmation({ order }: { order: Order }) {
@@ -67,6 +68,8 @@ export default async function OrderConfirmation({ order }: { order: Order }) {
             <p className="mono-s tertiary">Admit {order.tickets} · scan at the door</p>
           </div>
         </article>
+
+        <WalletTicket />
 
         <footer className="confirmation-foot">
           <div>

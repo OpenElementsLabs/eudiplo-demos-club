@@ -2,7 +2,8 @@
 
 Server-rendered event site that sells tickets only after an age check with an
 EUDI wallet, through the `age-over-18` presentation configuration of the
-`urban-entertainment` tenant in EUDIPLO.
+`urban-entertainment` tenant in EUDIPLO. After the purchase, the guest can add
+the entry ticket to the same wallet, as the `ticket` credential.
 
 ```bash
 cp .env.example .env.local   # fill in EUDIPLO_CLIENT_SECRET and APP_SECRET
@@ -29,6 +30,51 @@ the demo overview, the next demo (The Pearls) and Demo Government.
 
 Failure codes from EUDIPLO are shown as guest-friendly messages
 (`claim_value_mismatch` → "Your ID doesn't show that you're 18 or older").
+
+## The ticket in the wallet
+
+The confirmation shows **Add to wallet**. It calls `POST /api/ticket-credential`,
+which creates a single-use offer of the `ticket` credential
+(`TICKET_CREDENTIAL_ID`) with the pre-authorized code flow, for the order of
+this browser only. The offer expires after 10 minutes, and the page polls
+`GET /api/ticket-credential` until the wallet has picked it up. The gateway
+client needs the `issuance:offer` role for the `ticket` configuration.
+
+The credential contains `event`, `date`, `doors`, `venue`, `holder`,
+`tickets`, `admits`, and `order_id`. `holder` and `tickets` are in capitals,
+as printed on the ticket, such as `LENA HOFFMANN` and `2 × REGULAR`.
+
+A wallet that supports SD-JWT VC SVG templates, such as Paradym, draws the
+ticket itself. The app serves what the wallet needs:
+
+| Route | Content |
+|---|---|
+| `/vct/ticket` | The type metadata: the card name, the claim labels in English and German, and the SVG template with the claim that fills each placeholder. |
+| `/vct/ticket/card.svg` | The SVG template, `wallet/card-template.svg`. |
+
+A wallet fetches the type metadata only when the credential type, `vct`, is
+an `https` URL, so the `vct` of the ticket is
+`https://neon-nights.eudi.solutions/vct/ticket`. The app builds the `vct` in
+the metadata from the host that the wallet requested, so the two values match.
+Behind a proxy, the proxy must pass the `X-Forwarded-Host` and
+`X-Forwarded-Proto` headers.
+
+When you edit the template, keep the following in mind:
+
+- Each placeholder, such as `{{holder}}`, must name an `svg_id` in
+  `lib/ticket-type.ts`. This also applies to placeholders in comments.
+  Otherwise, the wallet doesn't draw the card.
+- The event line, `SA 12.12.26 · HALLE OST · 23:00`, is part of the design,
+  not filled in. Change it in the template when the event in `lib/event.ts`
+  changes.
+- Fixed text is converted to outlines, so the card looks the same without the
+  design fonts. The holder's data is text in Menlo, which iPhones have. The
+  wallet's renderer uses only the first font in `font-family`; Android shows
+  its own font instead.
+- Keep the template self-contained, without scripts, external fonts, or
+  external images, at 856 × 540, the size of an ID card.
+- Restart the app after an edit. The app reads the template once and computes
+  its integrity hash from it.
 
 ## Same-device flow
 

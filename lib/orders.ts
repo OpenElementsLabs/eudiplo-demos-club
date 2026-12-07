@@ -15,6 +15,8 @@ export type Order = {
   items: { tierId: TierId; quantity: number }[];
   tickets: number;
   total: number;
+  /** EUDIPLO session of the wallet ticket offer (server only). */
+  walletOffer?: { sessionId: string; expiresAt: number };
 };
 
 const store: Map<string, Order> = ((globalThis as { __urbanOrders?: Map<string, Order> }).__urbanOrders ??= new Map());

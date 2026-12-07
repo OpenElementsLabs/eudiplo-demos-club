@@ -1,8 +1,13 @@
 export const event = {
   name: "NEON NIGHTS",
+  /** The name in the ticket credential. */
+  title: "Neon Nights",
   tagline: "Techno all-nighter · 18+ only",
   date: "Saturday, 12 December 2026",
   dateShort: "SA 12.12.26",
+  /** The ticket credential's `date` and `doors`. */
+  isoDate: "2026-12-12",
+  doorsAt: "23:00",
   doors: "23:00 → open end",
   doorsNote: "Last entry 04:00",
   venue: "Halle Ost",
